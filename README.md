@@ -37,6 +37,22 @@ python step5_learning_curve.py
 모든 스크립트는 같은 폴더의 파일을 이름으로 읽고 씁니다. 다시 실행하면 보고서와 그림도 실행한 폴더에 생기며,
 이 저장소에서는 보기 쉽게 `reports/`, `figures/`로 옮겨 두었습니다.
 
+## 시연 앱
+
+닉네임을 넣으면 넥슨 OPEN API로 지금 스펙을 불러와 칸 59개로 바꾸고, 최종 모델(마스킹 오토인코더)로
+칸마다 기대값을 계산해 **부족한 부위 TOP 5**와 장비창 지도를 보여 줍니다.
+
+```
+pip install streamlit torch numpy pandas requests
+copy config_example.py config.py      # config.py에 본인 넥슨 OPEN API 키를 넣는다
+python -m streamlit run app.py
+```
+
+- 학습 데이터가 레테 Lv.280 이상이라, 다른 직업이나 낮은 레벨은 결과가 의미 없습니다.
+- 화면의 스펙은 조회하는 순간 기준이고, 비교 대상(8,873명)은 2026년 11월 13~19일 수집 데이터입니다.
+  그래서 같은 캐릭터라도 `reports/`의 점수와 소수점 단위로 다를 수 있습니다.
+- `app_ref.npz`에는 닉네임 없이 특징 목록·표준화 기준과 8,873명의 전투력·스펙 요약만 들어 있습니다.
+
 ## 파일
 
 | 파일 | 하는 일 |
@@ -57,12 +73,18 @@ python step5_learning_curve.py
 | `*_results.json` | 단계별 채점 숫자와 학습 기록 (다음 단계가 읽음) |
 | `*_model.pt`, `*_model.npz` | 학습된 모델, 오토인코더는 시드 3개 (다음 단계가 읽음) |
 | `figures/` | 학습 곡선 그림 4개 |
+| `app.py` | 시연 앱 (Streamlit): 조회 → 특징 변환 → 칸별 부족 점수 → 결과 화면 |
+| `ui.py` | 시연 앱 화면 구성 (캐릭터 카드, 부족한 부위 TOP 5, 장비창 지도) |
+| `model_adapter.py` | 최종 모델을 불러와 칸을 하나씩 가리고 기대값·부족 점수 계산 (step4b 보고서와 같은 방식) |
+| `app_ref.npz` | 시연 앱 참고 데이터: 특징 목록·표준화 기준, 8,873명의 전투력과 스펙 요약 (닉네임 없음, 순서 섞음) |
+| `make_app_ref.py` | 비공개 데이터(`step1_data.npz`, `main_features.csv`)에서 `app_ref.npz`를 만드는 스크립트 |
+| `config_example.py` | `config.py` 예시 (API 키 자리) |
 
 ## 저장소에 올리지 않은 파일
 
 | 파일 | 이유 |
 |---|---|
-| `config.py` | 넥슨 OPEN API 키 |
+| `config.py` | 넥슨 OPEN API 키 (`config_example.py`를 복사해 만듦) |
 | `*.csv`, `data_main/`, `data_snap/` | 다른 플레이어 닉네임이 들어 있고 용량이 큼 |
 | `step1_data.npz`, `step2_weakness.npz` | 캐릭터별 데이터(닉네임 포함) |
 | `inspect_report.txt` | 점검 예시로 다른 플레이어 닉네임이 적혀 있음 |
